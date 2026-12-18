@@ -1,0 +1,54 @@
+[
+  {
+    "id": "gayo-pantan-musara",
+    "name": "Gayo Pantan Musara",
+    "origin": "Aceh",
+    "roast": "Light",
+    "tasting": ["Berry", "Floral", "Bright Acidity"],
+    "image": "/images/gayo-pantan-musara.jpg",
+    "prices": {
+      "200g": 85000,
+      "500g": 195000,
+      "1kg": 370000
+    }
+  },
+  {
+    "id": "kintamani-catur",
+    "name": "Kintamani Catur",
+    "origin": "Bali",
+    "roast": "Medium",
+    "tasting": ["Sweet Orange", "Caramel", "Clean"],
+    "image": "/images/kintamani-catur.jpg",
+    "prices": {
+      "200g": 80000,
+      "500g": 184000,
+      "1kg": 350000
+    }
+  },
+  {
+    "id": "toraja-sapan",
+    "name": "Toraja Sapan",
+    "origin": "Sulawesi Selatan",
+    "roast": "Medium-Dark",
+    "tasting": ["Dark Chocolate", "Spices", "Bold"],
+    "image": "/images/toraja-sapan.jpg",
+    "prices": {
+      "200g": 75000,
+      "500g": 170000,
+      "1kg": 325000
+    }
+  },
+  {
+    "id": "flores-bajawa",
+    "name": "Flores Bajawa",
+    "origin": "NTT",
+    "roast": "Dark",
+    "tasting": ["Roasted Nut", "Cocoa", "Low Acid"],
+    "image": "/images/flores-bajawa.jpg",
+    "prices": {
+      "200g": 70000,
+      "500g": 160000,
+      "1kg": 300000
+    }
+  }
+]

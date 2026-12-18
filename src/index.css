@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palet Utama Website & Logo */
+  --color-ivory: #f6f0e6;
+  --color-surface: #ffffff;
+  --color-sand: #efe8dc;
+  --color-sand-border: #dfd5c7;
+  --color-espresso: #4e2f1e;
+  --color-coffee: #7a4b30;
+  --color-caramel: #a66230;
+  --color-ink: #2b1e16;
+  --color-taupe: #6e6055;
+
+  /* Gradasi Kemasan & Badge (Roast Level) */
+  --color-roast-light: #d8c7b2;
+  --color-roast-medium: #b88b61;
+  --color-roast-medium-dark: #54372b;
+  --color-roast-dark: #2e2d2b;
+
+  /* Font */
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: var(--color-ivory);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
