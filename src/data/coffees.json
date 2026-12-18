@@ -3,52 +3,52 @@
     "id": "gayo-pantan-musara",
     "name": "Gayo Pantan Musara",
     "origin": "Aceh",
-    "roast": "Light",
+    "roast": "Light Roast",
     "tasting": ["Berry", "Floral", "Bright Acidity"],
-    "image": "/images/gayo-pantan-musara.jpg",
     "prices": {
       "200g": 85000,
       "500g": 195000,
       "1kg": 370000
-    }
+    },
+    "gilingan": ["Biji Utuh", "Halus/Espresso", "Sedang"]
   },
   {
     "id": "kintamani-catur",
     "name": "Kintamani Catur",
     "origin": "Bali",
-    "roast": "Medium",
+    "roast": "Medium Roast",
     "tasting": ["Sweet Orange", "Caramel", "Clean"],
-    "image": "/images/kintamani-catur.jpg",
     "prices": {
       "200g": 80000,
       "500g": 184000,
       "1kg": 350000
-    }
+    },
+    "gilingan": ["Biji Utuh", "Halus/Espresso", "Sedang"]
   },
   {
     "id": "toraja-sapan",
     "name": "Toraja Sapan",
     "origin": "Sulawesi Selatan",
-    "roast": "Medium-Dark",
+    "roast": "Medium Roast",
     "tasting": ["Dark Chocolate", "Spices", "Bold"],
-    "image": "/images/toraja-sapan.jpg",
     "prices": {
       "200g": 75000,
       "500g": 170000,
       "1kg": 325000
-    }
+    },
+    "gilingan": ["Biji Utuh", "Halus/Espresso", "Sedang"]
   },
   {
     "id": "flores-bajawa",
     "name": "Flores Bajawa",
     "origin": "NTT",
-    "roast": "Dark",
+    "roast": "Dark Roast",
     "tasting": ["Roasted Nut", "Cocoa", "Low Acid"],
-    "image": "/images/flores-bajawa.jpg",
     "prices": {
       "200g": 70000,
       "500g": 160000,
       "1kg": 300000
-    }
+    },
+    "gilingan": ["Biji Utuh", "Halus/Espresso", "Sedang"]
   }
 ]

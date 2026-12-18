@@ -1,18 +1,20 @@
 // src/layouts/MainLayout.tsx
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Drawer from "../components/Drawer";
+import Navbar from "../components/layout/Navbar";
+import Drawer from "../components/layout/Drawer";
 
 export default function MainLayout() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   return (
-    <div>
+    <div className="h-screen flex flex-col min-h-screen">
       {/* Kirim fungsi pembuka ke Navbar */}
-      <Navbar onOpenCart={() => setIsCartOpen(true)} />
+      <header className="shrink-0">
+        <Navbar onOpenCart={() => setIsCartOpen(true)} />
+      </header>
 
-      <main>
+      <main className="flex-1 flex flex-col">
         <Outlet />
       </main>
 

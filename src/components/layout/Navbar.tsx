@@ -1,6 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import logo from "../assets/img/logo_brand.png";
+import logo from "../../assets/brand/logo_brand.png";
 
 type NavItem = {
   label: string;
@@ -17,8 +17,8 @@ const contentsNav: NavItem[] = [
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   isActive
-    ? "flex items-center gap-2 text-caramel font-semibold border-b-2 border-caramel"
-    : "flex items-center gap-2 text-ink hover:text-caramel";
+    ? "flex items-center gap-2 text-caramel font-semibold border-b-2 border-caramel h-22.5"
+    : "flex items-center gap-2 text-ink hover:text-caramel hover:border-b-2 hover:border-caramel hover:h-22.5";
 
 type NavbarProps = {
   onOpenCart: () => void;
