@@ -4,27 +4,40 @@ type RoastLabel = {
 };
 
 const roastLevels: RoastLabel[] = [
-  { label: "Semua Kopi", value: "all" },
-  { label: "Light Roast", value: "light" },
-  { label: "Medium Roast", value: "medium" },
-  { label: "Dark Roast", value: "dark" },
+  { label: "Semua Kopi", value: "Semua Kopi" },
+  { label: "Light Roast", value: "Light Roast" },
+  { label: "Medium Roast", value: "Medium Roast" },
+  { label: "Dark Roast", value: "Dark Roast" },
 ];
 
-export default function RoastFilter() {
+type RoastFilterProps = {
+  activeRoast: string;
+  onSelectRoast: (roast: string) => void;
+};
+
+export default function RoastFilter({
+  activeRoast,
+  onSelectRoast,
+}: RoastFilterProps) {
   return (
     <div
       role="group"
       aria-label="Filter Roast Level"
-      className="flex flex-wrap flex-col items-cen  ter gap-2"
+      className="flex flex-col gap-2"
     >
-      <span className="text-sm font-semibold text-stone-700">Roast Level</span>
+      <span className="text-sm font-semibold text-ink">Roast Level</span>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {roastLevels.map((level) => (
           <button
             key={level.value}
             type="button"
-            className={`rounded-full bg-taupe-200 px-3 py-1 text-xs font-medium border transition-colors cursor-pointer hover:bg-ink hover:text-surface`}
+            onClick={() => onSelectRoast(level.value)}
+            className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+              activeRoast === level.value
+                ? "border-espresso bg-espresso text-surface"
+                : "border-sand-border bg-surface text-ink hover:border-coffee hover:bg-sand"
+            }`}
           >
             {level.label}
           </button>

@@ -1,4 +1,3 @@
-import coffees from "../../data/coffees.json";
 import gayoPantanMusara from "../../assets/img/gayo_pantan_musara.jpeg";
 import kintamaniCatur from "../../assets/img/kintamani_catur.jpeg";
 import torajaSapan from "../../assets/img/toraja_sapan.jpeg";
@@ -15,6 +14,21 @@ type CatalogContext = {
   dispatch: Dispatch<CartAction>;
 };
 
+type Coffee = {
+  id: string;
+  name: string;
+  origin: string;
+  roast: string;
+  tasting: string[];
+  prices: Record<string, number>;
+  gilingan: string[];
+};
+
+type ProductCardProps = {
+  products: Coffee[];
+  onResetSearch: () => void;
+};
+
 const productImages: Record<string, string> = {
   "gayo-pantan-musara": gayoPantanMusara,
   "kintamani-catur": kintamaniCatur,
@@ -22,18 +36,40 @@ const productImages: Record<string, string> = {
   "flores-bajawa": floresBajawa,
 };
 
-export default function ProductCard() {
+export default function ProductCard({
+  products,
+  onResetSearch,
+}: ProductCardProps) {
   const { dispatch } = useOutletContext<CatalogContext>();
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [selectedGrinding, setSelectedGrinding] = useState<Record<string, string>>({});
 
+  if (products.length === 0) {
+    return (
+      <div className="mx-6 mb-12 grid min-h-48 place-items-center rounded-xl border border-sand-border bg-surface text-center md:mx-12">
+        <div>
+          <p className="font-semibold text-ink">Tidak ada kopi yang cocok.</p>
+          <p className="mt-1 text-xs text-taupe">
+            Coba kata kunci lain atau reset pencarian.
+          </p>
+          <button
+            type="button"
+            onClick={onResetSearch}
+            className="mt-4 rounded-md border border-coffee px-4 py-2 text-sm font-semibold text-coffee hover:bg-sand"
+          >
+            Reset Pencarian
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 px-6 md:px-12 pb-12">
-      {coffees.map((item) => {
+      {products.map((item) => {
         const selectedSize = selectedSizes[item.id] ?? "200g";
         const selectedGrind = selectedGrinding[item.id] ?? "Biji Utuh";
         const selectedPrice = item.prices[selectedSize as keyof typeof item.prices];
-
         return (
         <li
           key={item.id}

@@ -2,8 +2,38 @@ import banner from "../assets/img/banner.jpeg";
 import RoastForm from "../components/catalog/RoastForm";
 import RoastFilter from "../components/catalog/RoastFilter";
 import ProductCard from "../components/catalog/ProductCard";
+import coffees from "../data/coffees.json";
+import { useState } from "react";
 
 export default function Beranda() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRoast, setSelectedRoast] = useState("Semua Kopi");
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const searchedProducts = normalizedQuery
+    ? coffees.filter((item) =>
+        [item.name, item.origin, ...item.tasting]
+          .join(" ")
+          .toLowerCase()
+          .includes(normalizedQuery),
+      )
+    : [...coffees];
+
+  const rankedProducts =
+    selectedRoast === "Semua Kopi"
+      ? searchedProducts
+      : [...searchedProducts]
+          .map((item, index) => ({
+            item,
+            index,
+            matches: item.roast === selectedRoast,
+          }))
+          .sort((a, b) => {
+            if (a.matches === b.matches) return a.index - b.index;
+            return a.matches ? -1 : 1;
+          })
+          .map(({ item }) => item);
+
   return (
     <div className="flex flex-col h-screen">
       <section className="relative w-full h-55 shrink-0">
@@ -30,15 +60,23 @@ export default function Beranda() {
       </section>
 
       <section className="">
-        <div className="flex items-center justify-start mx-12 my-5 gap-6">
-          <RoastForm/>
-
-          <RoastFilter/>
+        <div className="mx-6 my-5 flex flex-col items-stretch gap-4 md:mx-12 md:flex-row md:items-center md:justify-start md:gap-6">
+          <RoastForm
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
+          <RoastFilter
+            activeRoast={selectedRoast}
+            onSelectRoast={setSelectedRoast}
+          />
         </div>
       </section>
 
       <section className="bg-ivory">
-        <ProductCard/>
+        <ProductCard
+          products={rankedProducts}
+          onResetSearch={() => setSearchQuery("")}
+        />
       </section>
     </div>
   );
