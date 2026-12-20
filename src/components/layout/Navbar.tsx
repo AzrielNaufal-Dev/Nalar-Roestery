@@ -22,9 +22,10 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 type NavbarProps = {
   onOpenCart: () => void;
+  cartCount?: number;
 };
 
-function Navbar({ onOpenCart }: NavbarProps) {
+function Navbar({ onOpenCart, cartCount = 0 }: NavbarProps) {
   return (
     <div className="flex justify-between items-center h-23 px-8 border-sand-border border">
       <div className="flex items-center">
@@ -46,7 +47,7 @@ function Navbar({ onOpenCart }: NavbarProps) {
                   onClick={onOpenCart}
                   className="flex items-center text-ink hover:text-amber-900 cursor-pointer"
                 >
-                  <ShoppingCart /> {content.label} (<span>0</span>)
+                  <ShoppingCart /> {content.label} (<span>{cartCount}</span>)
                 </button>
               ) : (
                 <NavLink

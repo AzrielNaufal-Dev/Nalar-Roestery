@@ -6,6 +6,14 @@ import floresBajawa from "../../assets/img/flores_bajawa.jpeg";
 import { formatRupiah } from "../utils/format";
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import type { Dispatch } from "react";
+import type { CartAction, CartState } from "../../reducers/Reducer";
+
+type CatalogContext = {
+  cart: CartState;
+  dispatch: Dispatch<CartAction>;
+};
 
 const productImages: Record<string, string> = {
   "gayo-pantan-musara": gayoPantanMusara,
@@ -15,6 +23,7 @@ const productImages: Record<string, string> = {
 };
 
 export default function ProductCard() {
+  const { dispatch } = useOutletContext<CatalogContext>();
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [selectedGrinding, setSelectedGrinding] = useState<Record<string, string>>({});
 
@@ -101,6 +110,18 @@ export default function ProductCard() {
             <div className="mt-4">
               <button
                 type="button"
+                onClick={() =>
+                  dispatch({
+                    type: "ADD",
+                    payload: {
+                      id: item.id,
+                      name: item.name,
+                      size: selectedSize,
+                      grinding: selectedGrind,
+                      price: selectedPrice,
+                    },
+                  })
+                }
                 className="flex w-full items-center justify-center gap-2 rounded-md bg-coffee px-3 py-2 text-sm font-semibold text-surface transition-colors hover:bg-espresso cursor-pointer"
               >
                 <Plus size={16} /> Keranjang

@@ -37,3 +37,86 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+.drawer-panel {
+  width: 100%;
+  max-width: 100%;
+  height: var(--sheet-height, 60dvh);
+  max-height: 95dvh;
+  border-radius: 18px 18px 0 0;
+  transition: height 220ms ease, transform 220ms ease;
+}
+
+.drawer-list {
+  min-height: 0;
+  flex: 1 1 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #dfd5c7 transparent;
+}
+
+.drawer-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.drawer-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawer-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #dfd5c7;
+}
+
+.drawer-drag-zone {
+  display: grid;
+  height: 24px;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.drawer-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: #c7b8a6;
+}
+
+.drawer-dragging {
+  transition: none;
+  user-select: none;
+}
+
+.drawer-footer {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .drawer-panel {
+    width: 420px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .drawer-panel {
+    width: 390px;
+  }
+}
+
+@media (min-width: 768px) {
+  .drawer-backdrop {
+    align-items: stretch;
+  }
+
+  .drawer-drag-zone {
+    display: none;
+  }
+}

@@ -1,21 +1,50 @@
-type CartItem = {
+export type CartItem = {
   id: string;
   name: string;
-  size: "200g" | "500g" | "1kg";
-  grinding: "Biji Utuh" | "Halus/Espresso" | "Sedang";
+  size: string;
+  grinding: string;
   price: number;
   quantity: number;
 };
 
-type CartState = {
-  items: CartItem[];
+export type ShippingForm = {
+  name: string;
+  phone: string;
+  address: string;
+  shipping: string;
 };
 
-type CartAction =
+export type CheckoutStep = "cart" | "checkout" | "summary";
+
+export type CartState = {
+  items: CartItem[];
+  selectedIds: string[];
+  shipping: ShippingForm;
+  step: CheckoutStep;
+};
+
+export type CartAction =
   | { type: "ADD"; payload: Omit<CartItem, "quantity"> }
   | { type: "INCREASE"; payload: string }
   | { type: "DECREASE"; payload: string }
-  | { type: "REMOVE"; payload: string };
+  | { type: "REMOVE"; payload: string }
+  | { type: "TOGGLE_SELECT"; payload: string }
+  | { type: "TOGGLE_SELECT_ALL" }
+  | { type: "UPDATE_SHIPPING"; payload: Partial<ShippingForm> }
+  | { type: "SET_STEP"; payload: CheckoutStep }
+  | { type: "RESET_CART" };
+
+export const initialCartState: CartState = {
+  items: [],
+  selectedIds: [],
+  shipping: {
+    name: "",
+    phone: "",
+    address: "",
+    shipping: "Kurir Instan (GoSend/Grab)",
+  },
+  step: "cart",
+};
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -31,6 +60,9 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
               ? { ...item, quantity: item.quantity + 1 }
               : item,
           ),
+          selectedIds: state.selectedIds.includes(uniqueId)
+            ? state.selectedIds
+            : [...state.selectedIds, uniqueId],
         };
       }
 
@@ -40,6 +72,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
           ...state.items,
           { ...action.payload, id: uniqueId, quantity: 1 },
         ],
+        selectedIds: [...state.selectedIds, uniqueId],
       };
     }
 
@@ -55,15 +88,19 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     }
 
     case "DECREASE": {
+      const items = state.items
+        .map((item) =>
+          item.id === action.payload
+            ? { ...item, quantity: item.quantity - 1 }
+            : item,
+        )
+        .filter((item) => item.quantity > 0);
       return {
         ...state,
-        items: state.items
-          .map((item) =>
-            item.id === action.payload
-              ? { ...item, quantity: item.quantity - 1 }
-              : item,
-          )
-          .filter((item) => item.quantity > 0),
+        items,
+        selectedIds: state.selectedIds.filter((id) =>
+          items.some((item) => item.id === id),
+        ),
       };
     }
 
@@ -71,8 +108,43 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       return {
         ...state,
         items: state.items.filter((item) => item.id !== action.payload),
+        selectedIds: state.selectedIds.filter((id) => id !== action.payload),
       };
     }
+
+    case "TOGGLE_SELECT":
+      return {
+        ...state,
+        selectedIds: state.selectedIds.includes(action.payload)
+          ? state.selectedIds.filter((id) => id !== action.payload)
+          : [...state.selectedIds, action.payload],
+      };
+
+    case "TOGGLE_SELECT_ALL":
+      return {
+        ...state,
+        selectedIds:
+          state.selectedIds.length === state.items.length
+            ? []
+            : state.items.map((item) => item.id),
+      };
+
+    case "UPDATE_SHIPPING":
+      return {
+        ...state,
+        shipping: { ...state.shipping, ...action.payload },
+      };
+
+    case "SET_STEP":
+      return { ...state, step: action.payload };
+
+    case "RESET_CART":
+      return {
+        ...initialCartState,
+        items: [],
+        selectedIds: [],
+        step: "cart",
+      };
 
     default:
       return state;
