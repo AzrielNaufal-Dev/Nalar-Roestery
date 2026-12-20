@@ -35,7 +35,7 @@ export default function Beranda() {
           .map(({ item }) => item);
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex min-h-screen flex-col">
       <section className="relative w-full h-55 shrink-0">
         {/* 1. Gambar background */}
         <img

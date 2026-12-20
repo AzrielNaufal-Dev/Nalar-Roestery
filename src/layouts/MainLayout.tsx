@@ -38,14 +38,11 @@ export default function MainLayout() {
   }, [cart]);
 
   return (
-    <div className="h-screen flex flex-col min-h-screen">
-      {/* Kirim fungsi pembuka ke Navbar */}
-      <header className="shrink-0">
-        <Navbar
-          onOpenCart={openCart}
-          cartCount={cart.items.reduce((total, item) => total + item.quantity, 0)}
-        />
-      </header>
+    <div className="min-h-screen w-full flex flex-col overflow-x-clip">
+      <Navbar
+        onOpenCart={openCart}
+        cartCount={cart.items.reduce((total, item) => total + item.quantity, 0)}
+      />
 
       <main className="flex-1 flex flex-col">
         <Outlet context={{ cart, dispatch }} />
