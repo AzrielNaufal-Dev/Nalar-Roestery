@@ -49,6 +49,18 @@ body,
   min-height: 100vh;
 }
 
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 .drawer-panel {
   width: 100%;
   max-width: 100%;
@@ -104,7 +116,7 @@ body,
   position: relative;
   z-index: 10;
   flex-shrink: 0;
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
 @media (min-width: 640px) {

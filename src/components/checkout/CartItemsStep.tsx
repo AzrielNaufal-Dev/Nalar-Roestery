@@ -6,6 +6,7 @@ import Toraja from "../../assets/img/toraja_sapan.jpeg";
 import Flores from "../../assets/img/flores_bajawa.jpeg";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import { formatRupiah } from "../utils/format";
+import { AnimatePresence, motion } from "framer-motion";
 
 type Props = {
   cart: CartState;
@@ -58,8 +59,17 @@ export default function CartItemsStep({ cart, dispatch, onCheckout }: Props) {
           </div>
         ) : (
           <div className="divide-y divide-sand-border">
+            <AnimatePresence initial={false}>
             {cart.items.map((item) => (
-              <article key={item.id} className="py-3">
+              <motion.article
+                key={item.id}
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, height: 0, scale: 0.98 }}
+                transition={{ duration: 0.18 }}
+                className="py-3"
+              >
                 <div className="flex items-start gap-2.5">
                   <input
                     type="checkbox"
@@ -88,7 +98,7 @@ export default function CartItemsStep({ cart, dispatch, onCheckout }: Props) {
                         onClick={() =>
                           dispatch({ type: "REMOVE", payload: item.id })
                         }
-                        className="rounded-md p-1 text-taupe hover:bg-sand hover:text-coffee"
+                        className="grid size-10 place-items-center rounded-md text-taupe hover:bg-sand hover:text-coffee"
                         aria-label={`Hapus ${item.name}`}
                       >
                         <Trash2 size={15} />
@@ -105,18 +115,18 @@ export default function CartItemsStep({ cart, dispatch, onCheckout }: Props) {
                           </p>
                         )}
                       </div>
-                      <div className="flex h-7 items-center overflow-hidden rounded-md border border-sand-border">
+                      <div className="flex h-10 items-center overflow-hidden rounded-md border border-sand-border">
                         <button
                           type="button"
                           onClick={() =>
                             dispatch({ type: "DECREASE", payload: item.id })
                           }
-                          className="grid size-7 place-items-center text-taupe"
+                          className="grid size-10 place-items-center text-taupe"
                           aria-label={`Kurangi ${item.name}`}
                         >
                           <Minus size={13} />
                         </button>
-                        <span className="grid h-7 min-w-7 place-items-center border-x border-sand-border text-xs font-semibold tabular-nums text-ink">
+                        <span className="grid h-10 min-w-10 place-items-center border-x border-sand-border text-xs font-semibold tabular-nums text-ink">
                           {item.quantity}
                         </span>
                         <button
@@ -124,7 +134,7 @@ export default function CartItemsStep({ cart, dispatch, onCheckout }: Props) {
                           onClick={() =>
                             dispatch({ type: "INCREASE", payload: item.id })
                           }
-                          className="grid size-7 place-items-center text-taupe"
+                          className="grid size-10 place-items-center text-taupe"
                           aria-label={`Tambah ${item.name}`}
                         >
                           <Plus size={13} />
@@ -133,8 +143,9 @@ export default function CartItemsStep({ cart, dispatch, onCheckout }: Props) {
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
+            </AnimatePresence>
           </div>
         )}
       </section>
@@ -142,9 +153,15 @@ export default function CartItemsStep({ cart, dispatch, onCheckout }: Props) {
       <footer className="drawer-footer shrink-0 border-t border-sand-border bg-surface px-4 py-3 sm:px-5">
         <div className="flex items-center justify-between">
           <span className="text-sm text-espresso">Subtotal</span>
-          <strong className="text-base tabular-nums text-espresso">
+          <motion.strong
+            key={subtotal}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.16 }}
+            className="text-base tabular-nums text-espresso"
+          >
             {formatRupiah(subtotal)}
-          </strong>
+          </motion.strong>
         </div>
         <p className="mt-1 text-[11px] text-taupe">Ongkir belum dikonfirmasi</p>
         <button

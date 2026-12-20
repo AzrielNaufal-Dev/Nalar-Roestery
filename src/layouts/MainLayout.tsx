@@ -45,7 +45,7 @@ export default function MainLayout() {
       />
 
       <main className="flex-1 flex flex-col">
-        <Outlet context={{ cart, dispatch }} />
+        <Outlet context={{ cart, dispatch, openCart }} />
       </main>
 
       {/* Kirim status & fungsi penutup ke Drawer */}

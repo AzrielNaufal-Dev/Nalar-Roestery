@@ -12,6 +12,7 @@ type Props = {
   dispatch: Dispatch<CartAction>;
   subtotal: number;
   onSubmit: () => void;
+  onInputFocus?: () => void;
 };
 
 export default function ShippingFormStep({
@@ -19,6 +20,7 @@ export default function ShippingFormStep({
   dispatch,
   subtotal,
   onSubmit,
+  onInputFocus,
 }: Props) {
   const [errors, setErrors] = useState<ShippingErrors>({});
 
@@ -56,6 +58,7 @@ export default function ShippingFormStep({
             Nama Penerima
             <input
               value={cart.shipping.name}
+              onFocus={onInputFocus}
               onChange={(event) => updateField("name", event.target.value)}
               onBlur={() =>
                 setErrors((current) => ({
@@ -79,6 +82,7 @@ export default function ShippingFormStep({
             <input
               type="tel"
               value={cart.shipping.phone}
+              onFocus={onInputFocus}
               onChange={(event) => updateField("phone", event.target.value)}
               onBlur={() =>
                 setErrors((current) => ({
@@ -102,6 +106,7 @@ export default function ShippingFormStep({
             <textarea
               rows={3}
               value={cart.shipping.address}
+              onFocus={onInputFocus}
               onChange={(event) => updateField("address", event.target.value)}
               onBlur={() =>
                 setErrors((current) => ({
@@ -125,6 +130,7 @@ export default function ShippingFormStep({
             <div className="relative mt-1.5">
               <select
                 value={cart.shipping.shipping}
+                onFocus={onInputFocus}
                 onChange={(event) =>
                   updateField("shipping", event.target.value)
                 }

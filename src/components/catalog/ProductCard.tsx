@@ -3,11 +3,12 @@ import kintamaniCatur from "../../assets/img/kintamani_catur.jpeg";
 import torajaSapan from "../../assets/img/toraja_sapan.jpeg";
 import floresBajawa from "../../assets/img/flores_bajawa.jpeg";
 import { formatRupiah } from "../utils/format";
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { Check, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { Dispatch } from "react";
 import type { CartAction, CartState } from "../../reducers/Reducer";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 
 type CatalogContext = {
   cart: CartState;
@@ -27,6 +28,7 @@ type Coffee = {
 type ProductCardProps = {
   products: Coffee[];
   onResetSearch: () => void;
+  onAdded: (message: string) => void;
 };
 
 const productImages: Record<string, string> = {
@@ -39,10 +41,20 @@ const productImages: Record<string, string> = {
 export default function ProductCard({
   products,
   onResetSearch,
+  onAdded,
 }: ProductCardProps) {
   const { dispatch } = useOutletContext<CatalogContext>();
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [selectedGrinding, setSelectedGrinding] = useState<Record<string, string>>({});
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    },
+    [],
+  );
 
   if (products.length === 0) {
     return (
@@ -65,21 +77,31 @@ export default function ProductCard({
   }
 
   return (
-    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 px-6 md:px-12 pb-12">
-      {products.map((item) => {
+    <LayoutGroup>
+      <motion.ul
+        layout
+        className="grid grid-cols-1 gap-4 px-4 pb-12 sm:grid-cols-2 sm:gap-5 sm:px-6 lg:grid-cols-4 lg:gap-6 md:px-12"
+      >
+        <AnimatePresence initial={false}>
+          {products.map((item) => {
         const selectedSize = selectedSizes[item.id] ?? "200g";
         const selectedGrind = selectedGrinding[item.id] ?? "Biji Utuh";
         const selectedPrice = item.prices[selectedSize as keyof typeof item.prices];
         return (
-        <li
+        <motion.li
           key={item.id}
-          className="overflow-hidden rounded-xl border border-sand-border bg-surface shadow-[0_8px_24px_rgba(46,45,43,0.08)]"
+          layout
+          transition={{ type: "spring", stiffness: 320, damping: 30 }}
+          className="h-full"
         >
-          <div className="h-52 overflow-hidden bg-sand">
-            <img
+          <article className="h-full overflow-hidden rounded-xl border border-sand-border bg-surface shadow-[0_8px_24px_rgba(46,45,43,0.08)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(46,45,43,0.14)] motion-reduce:transition-none">
+          <div className="aspect-[4/3] overflow-hidden bg-sand sm:aspect-auto sm:h-52">
+            <motion.img
               src={productImages[item.id]}
               alt={item.name}
-              className="w-full h-full object-cover"
+              whileHover={{ scale: 1.03 }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+              className="h-full w-full object-cover motion-reduce:transform-none"
             />
           </div>
           <div className="p-4">
@@ -90,7 +112,7 @@ export default function ProductCard({
                 {item.origin}
               </span>
               <span className="rounded-full bg-caramel px-2 py-0.5 text-[10px] font-semibold text-surface">
-                {item.roast}
+                {item.id === "toraja-sapan" ? "Medium-Dark" : item.roast}
               </span>
             </div>
 
@@ -99,11 +121,17 @@ export default function ProductCard({
             </p>
 
             <p className="mt-3 flex items-baseline gap-1.5">
-              <strong className="text-lg text-espresso">
+              <motion.strong
+                key={selectedPrice}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                className="text-lg tabular-nums text-espresso"
+              >
                 <data value={selectedPrice}>
                   {formatRupiah(selectedPrice)}
                 </data>
-              </strong>
+              </motion.strong>
               <span className="text-xs text-taupe">({selectedSize})</span>
             </p>
 
@@ -114,7 +142,7 @@ export default function ProductCard({
                   key={size}
                   type="button"
                   onClick={() => setSelectedSizes((current) => ({ ...current, [item.id]: size }))}
-                  className={`rounded-md border px-2 py-1 text-xs transition-colors cursor-pointer ${
+                  className={`min-h-9 rounded-md border px-2 py-1 text-xs transition-colors active:scale-95 ${
                     selectedSize === size
                       ? "border-coffee bg-coffee text-surface"
                       : "border-sand-border bg-surface text-ink hover:border-coffee"
@@ -132,7 +160,7 @@ export default function ProductCard({
                   type="button"
                   key={grind}
                   onClick={() => setSelectedGrinding((current) => ({ ...current, [item.id]: grind }))}
-                  className={`rounded-md border px-2 py-1 text-[10px] transition-colors cursor-pointer ${
+                  className={`min-h-9 rounded-md border px-2 py-1 text-[10px] transition-colors active:scale-95 ${
                     selectedGrind === grind
                       ? "border-coffee bg-sand text-coffee"
                       : "border-sand-border bg-surface text-taupe hover:border-coffee"
@@ -146,7 +174,7 @@ export default function ProductCard({
             <div className="mt-4">
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
                   dispatch({
                     type: "ADD",
                     payload: {
@@ -157,16 +185,35 @@ export default function ProductCard({
                       price: selectedPrice,
                     },
                   })
-                }
-                className="flex w-full items-center justify-center gap-2 rounded-md bg-coffee px-3 py-2 text-sm font-semibold text-surface transition-colors hover:bg-espresso cursor-pointer"
+                  setAddedId(item.id);
+                  if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+                  addedTimerRef.current = setTimeout(() => setAddedId(null), 1100);
+                  onAdded(`${item.name} (${selectedSize}) masuk keranjang`);
+                }}
+                className={`flex h-11 w-full items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold text-surface transition-colors ${
+                  addedId === item.id
+                    ? "bg-espresso"
+                    : "bg-coffee hover:bg-espresso"
+                }`}
               >
-                <Plus size={16} /> Keranjang
+                {addedId === item.id ? (
+                  <>
+                    <Check size={16} /> Ditambahkan
+                  </>
+                ) : (
+                  <>
+                    <Plus size={16} /> Keranjang
+                  </>
+                )}
               </button>
             </div>
           </div>
-        </li>
+          </article>
+        </motion.li>
         );
       })}
-    </ul>
+        </AnimatePresence>
+      </motion.ul>
+    </LayoutGroup>
   );
 }

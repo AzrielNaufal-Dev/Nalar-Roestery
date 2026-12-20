@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import CartItemsStep from "../checkout/CartItemsStep";
 import ShippingFormStep from "../checkout/ShippingFormStep";
@@ -32,6 +33,7 @@ export default function Drawer({
   const dragStartY = useRef<number | null>(null);
   const [sheetHeight, setSheetHeight] = useState("60dvh");
   const [isDragging, setIsDragging] = useState(false);
+  const [stepDirection, setStepDirection] = useState(1);
 
   const selectedItems = useMemo(
     () => cart.items.filter((item) => cart.selectedIds.includes(item.id)),
@@ -64,15 +66,18 @@ export default function Drawer({
     if (isOpen) contentRef.current?.focus();
   }, [isOpen, cart.step]);
 
-  if (!isOpen) return null;
-
   const closeDrawer = () => {
     dispatch({ type: "SET_STEP", payload: "cart" });
     onClose();
   };
 
-  const setStep = (step: CartState["step"]) =>
+  const setStep = (step: CartState["step"]) => {
+    const currentIndex =
+      cart.step === "cart" ? 0 : cart.step === "checkout" ? 1 : 2;
+    const nextIndex = step === "cart" ? 0 : step === "checkout" ? 1 : 2;
+    setStepDirection(nextIndex >= currentIndex ? 1 : -1);
     dispatch({ type: "SET_STEP", payload: step });
+  };
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (window.matchMedia("(min-width: 768px)").matches) return;
@@ -124,8 +129,14 @@ export default function Drawer({
         : "Ringkasan Pesanan";
 
   return createPortal(
-    <div
-      className="drawer-backdrop fixed inset-0 z-50 flex items-end justify-end bg-ink/40 backdrop-blur-[1px]"
+    <AnimatePresence>
+      {isOpen && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="drawer-backdrop fixed inset-0 z-50 flex items-end justify-end bg-ink/40 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={headerTitle}
@@ -133,8 +144,12 @@ export default function Drawer({
         if (event.target === event.currentTarget) closeDrawer();
       }}
     >
-      <aside
+      <motion.aside
         ref={panelRef}
+        initial={window.matchMedia("(min-width: 768px)").matches ? { x: "100%" } : { y: "100%" }}
+        animate={{ x: 0, y: 0 }}
+        exit={window.matchMedia("(min-width: 768px)").matches ? { x: "100%" } : { y: "100%" }}
+        transition={{ type: "spring", stiffness: 360, damping: 34 }}
         className={`drawer-panel flex flex-col bg-surface shadow-[-12px_0_32px_rgba(46,45,43,0.18)] ${
           isDragging ? "drawer-dragging" : ""
         }`}
@@ -175,7 +190,7 @@ export default function Drawer({
           <button
             type="button"
             onClick={closeDrawer}
-            className="grid size-9 place-items-center rounded-full text-taupe hover:bg-sand hover:text-ink"
+            className="grid size-10 place-items-center rounded-full text-taupe hover:bg-sand hover:text-ink"
             aria-label="Tutup keranjang"
           >
             <X size={22} />
@@ -183,22 +198,58 @@ export default function Drawer({
         </header>
 
         <div ref={contentRef} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
-          {cart.step === "cart" && (
+          <AnimatePresence mode="wait" initial={false} custom={stepDirection}>
+            {cart.step === "cart" && (
+          <motion.div
+            key="cart"
+            custom={stepDirection}
+            initial={{ opacity: 0, x: stepDirection * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: stepDirection * -24 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
             <CartItemsStep
               cart={cart}
               dispatch={dispatch}
               onCheckout={() => setStep("checkout")}
             />
-          )}
-          {cart.step === "checkout" && (
+          </motion.div>
+            )}
+            {cart.step === "checkout" && (
+          <motion.div
+            key="checkout"
+            custom={stepDirection}
+            initial={{ opacity: 0, x: stepDirection * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: stepDirection * -24 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
             <ShippingFormStep
               cart={cart}
               dispatch={dispatch}
               subtotal={subtotal}
               onSubmit={() => setStep("summary")}
+              onInputFocus={() => {
+                if (!window.matchMedia("(min-width: 768px)").matches) {
+                  setSheetHeight("95dvh");
+                  panelRef.current?.style.setProperty("--sheet-height", "95dvh");
+                }
+              }}
             />
-          )}
-          {cart.step === "summary" && (
+          </motion.div>
+            )}
+            {cart.step === "summary" && (
+          <motion.div
+            key="summary"
+            custom={stepDirection}
+            initial={{ opacity: 0, x: stepDirection * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: stepDirection * -24 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
             <OrderSummaryStep
               cart={cart}
               dispatch={dispatch}
@@ -206,10 +257,14 @@ export default function Drawer({
               selectedItems={selectedItems}
               onClose={onClose}
             />
-          )}
+          </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </aside>
-    </div>,
+      </motion.aside>
+    </motion.div>
+      )}
+    </AnimatePresence>,
     document.body,
   );
 }

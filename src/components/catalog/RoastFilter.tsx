@@ -27,22 +27,32 @@ export default function RoastFilter({
     >
       <span className="text-sm font-semibold text-ink">Roast Level</span>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex max-w-full flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
         {roastLevels.map((level) => (
-          <button
+          <motion.button
             key={level.value}
             type="button"
             onClick={() => onSelectRoast(level.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+            whileTap={{ scale: 0.96 }}
+            className={`relative shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-xs font-medium border md:py-1 ${
               activeRoast === level.value
-                ? "border-espresso bg-espresso text-surface"
+                ? "border-espresso text-surface"
                 : "border-sand-border bg-surface text-ink hover:border-coffee hover:bg-sand"
             }`}
           >
-            {level.label}
-          </button>
+            {activeRoast === level.value && (
+              <motion.span
+                layoutId="active-roast-pill"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-0 z-0 rounded-full bg-espresso"
+              />
+            )}
+            <span className="relative z-10">{level.label}</span>
+          </motion.button>
         ))}
       </div>
     </div>
   );
 }
+import { motion } from "framer-motion";
+
