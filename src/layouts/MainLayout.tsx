@@ -1,6 +1,7 @@
 // src/layouts/MainLayout.tsx
 import { useCallback, useEffect, useReducer, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "../components/layout/Navbar";
 import Drawer from "../components/layout/Drawer";
 import {
@@ -24,6 +25,7 @@ function getInitialCartState(): CartState {
 }
 
 export default function MainLayout() {
+  const location = useLocation();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
@@ -45,7 +47,18 @@ export default function MainLayout() {
       />
 
       <main className="flex-1 flex flex-col">
-        <Outlet context={{ cart, dispatch, openCart }} />
+        <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}>
+          <motion.div
+            key={`${location.pathname}${location.search}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <Outlet context={{ cart, dispatch, openCart }} />
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Kirim status & fungsi penutup ke Drawer */}

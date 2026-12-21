@@ -1,6 +1,7 @@
 import { Menu, ShoppingCart, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import { motion, useScroll, useSpring } from "framer-motion";
 import logo from "../../assets/brand/logo_brand.png";
 
 type NavItem = {
@@ -21,6 +22,12 @@ type NavbarProps = {
 
 function Navbar({ onOpenCart, cartCount = 0 }: NavbarProps) {
   const location = useLocation();
+  const { scrollYProgress } = useScroll();
+  const readingProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
   const headerRef = useRef<HTMLElement>(null);
   const previousCountRef = useRef(cartCount);
   const mountedCountRef = useRef(false);
@@ -35,10 +42,6 @@ function Navbar({ onOpenCart, cartCount = 0 }: NavbarProps) {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -98,9 +101,15 @@ function Navbar({ onOpenCart, cartCount = 0 }: NavbarProps) {
           : "bg-ivory/90 backdrop-blur-md"
       }`}
     >
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-caramel"
+        style={{ scaleX: readingProgress }}
+      />
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
+          onClick={() => setMenuOpen(false)}
           aria-label="Beranda Nalar Roastery"
           className={`group flex items-center gap-2.5 rounded-md ${focusClass}`}
         >
@@ -130,14 +139,21 @@ function Navbar({ onOpenCart, cartCount = 0 }: NavbarProps) {
                   to={content.to}
                   end={content.to === "/"}
                   className={({ isActive }) =>
-                    `relative flex h-full items-center whitespace-nowrap text-sm after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-left after:bg-caramel after:transition-transform after:duration-250 after:ease-out motion-reduce:transition-none motion-reduce:after:transition-none ${
+                    `relative flex h-full items-center whitespace-nowrap text-sm transition-colors motion-reduce:transition-none ${
                       isActive
-                        ? "font-semibold text-caramel after:scale-x-100"
-                        : "font-medium text-ink transition-colors duration-200 hover:text-caramel after:scale-x-0 hover:after:scale-x-100"
+                        ? "font-semibold text-caramel"
+                        : "font-medium text-ink duration-200 hover:text-caramel"
                     } ${focusClass}`
                   }
                 >
                   {content.label}
+                  {location.pathname === content.to && (
+                    <motion.span
+                      layoutId="navbar-active-underline"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-caramel"
+                    />
+                  )}
                 </NavLink>
               </li>
             ))}
