@@ -5,7 +5,7 @@ import ProductCard from "../components/catalog/ProductCard";
 import coffees from "../data/coffees.json";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import type { CartState, CartAction } from "../reducers/Reducer";
 import type { Dispatch } from "react";
 import { Check, ShoppingCart } from "lucide-react";
@@ -20,10 +20,17 @@ type CatalogContext = {
 
 export default function Beranda() {
   const { cart, openCart } = useOutletContext<CatalogContext>();
+  const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedRoast, setSelectedRoast] = useState("Semua Kopi");
+  const [selectedRoast, setSelectedRoast] = useState(() => {
+    const roastParam = searchParams.get("roast");
+    return ["Light Roast", "Medium Roast", "Dark Roast"].includes(roastParam ?? "")
+      ? roastParam!
+      : "Semua Kopi";
+  });
   const [toast, setToast] = useState("");
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catalogRef = useRef<HTMLElement>(null);
 
   useEffect(
     () => () => {
@@ -31,6 +38,14 @@ export default function Beranda() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!searchParams.get("roast")) return;
+    const timer = window.setTimeout(() => {
+      catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [searchParams]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -74,7 +89,7 @@ export default function Beranda() {
 
   return (
     <div className={`relative flex min-h-screen flex-col ${cartCount > 0 ? "pb-24 md:pb-8" : "pb-8"}`}>
-      <section className="relative h-48 w-full shrink-0 overflow-hidden md:h-52">
+      <section className="relative h-48 w-full shrink-0 overflow-hidden md:h-52 lg:h-44">
         <motion.img
           src={banner}
           alt="Nalar Roastery"
@@ -120,7 +135,7 @@ export default function Beranda() {
         </div>
       </section>
 
-      <section className="bg-ivory">
+      <section ref={catalogRef} className="scroll-mt-20 bg-ivory">
         <ProductCard
           products={rankedProducts}
           onResetSearch={() => setSearchQuery("")}

@@ -95,13 +95,13 @@ export default function ProductCard({
           className="h-full"
         >
           <article className="h-full overflow-hidden rounded-xl border border-sand-border bg-surface shadow-[0_8px_24px_rgba(46,45,43,0.08)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(46,45,43,0.14)] motion-reduce:transition-none">
-          <div className="aspect-[4/3] overflow-hidden bg-sand sm:aspect-auto sm:h-52">
+          <div className="h-52 overflow-hidden bg-sand">
             <motion.img
               src={productImages[item.id]}
               alt={item.name}
               whileHover={{ scale: 1.03 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
-              className="h-full w-full object-cover motion-reduce:transform-none"
+              className="h-full w-full object-contain motion-reduce:transform-none"
             />
           </div>
           <div className="p-4">
