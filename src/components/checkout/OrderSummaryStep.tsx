@@ -1,8 +1,20 @@
-import type { Dispatch } from "react";
+import { useState, type Dispatch } from "react";
+import { Check, Copy } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import { formatRupiah } from "../utils/format";
+import {
+  cartItemsToSavedItems,
+  generateOrderCode,
+  getSavedOrders,
+  saveOrder,
+  type SavedOrder,
+} from "../utils/orders";
 import { validateShipping } from "./checkoutValidation";
-import { formatWhatsAppMessage } from "./whatsappFormat";
+import {
+  ADMIN_WHATSAPP_NUMBER,
+  formatWhatsAppMessage,
+} from "./whatsappFormat";
 
 type Props = {
   cart: CartState;
@@ -19,6 +31,9 @@ export default function OrderSummaryStep({
   selectedItems,
   onClose,
 }: Props) {
+  const navigate = useNavigate();
+  const [orderCode] = useState(generateOrderCode);
+  const [copied, setCopied] = useState(false);
   const valid =
     selectedItems.length > 0 &&
     Object.keys(validateShipping(cart.shipping)).length === 0;
@@ -26,11 +41,67 @@ export default function OrderSummaryStep({
     selectedItems,
     cart.shipping,
     subtotal,
+    orderCode,
   );
+
+  const createSavedOrder = (whatsappSent: boolean): SavedOrder => {
+    const now = new Date().toISOString();
+    const existingOrder = getSavedOrders().find(
+      (order) => order.orderCode === orderCode,
+    );
+    return {
+      orderCode,
+      createdAt: existingOrder?.createdAt ?? now,
+      updatedAt: now,
+      status: existingOrder?.status ?? "menunggu_konfirmasi",
+      statusHistory: existingOrder?.statusHistory ?? [
+        { status: "menunggu_konfirmasi", timestamp: now },
+      ],
+      whatsappSent: existingOrder?.whatsappSent ? true : whatsappSent,
+      items: cartItemsToSavedItems(selectedItems),
+      customer: {
+        name: cart.shipping.name,
+        phone: cart.shipping.phone,
+        address: cart.shipping.address,
+        shippingMethod: cart.shipping.shipping,
+      },
+      subtotal,
+    };
+  };
+
+  const copyOrderCode = async () => {
+    try {
+      await navigator.clipboard.writeText(orderCode);
+    } catch {
+      // Clipboard can be unavailable in private or restricted browser contexts.
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  const finishOrder = () => {
+    saveOrder(createSavedOrder(false));
+    dispatch({ type: "RESET_CART" });
+    onClose();
+  };
 
   return (
     <>
       <section className="drawer-list px-4 py-4 sm:px-5">
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-sand-border bg-sand/50 px-3 py-2.5">
+          <div>
+            <p className="text-[11px] text-taupe">Kode Pesanan</p>
+            <strong className="text-sm tabular-nums text-espresso">{orderCode}</strong>
+          </div>
+          <button
+            type="button"
+            onClick={copyOrderCode}
+            className="flex h-9 items-center gap-1.5 rounded-md border border-sand-border bg-surface px-2.5 text-xs font-semibold text-coffee"
+          >
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? "Tersalin" : "Salin"}
+          </button>
+        </div>
         <div className="rounded-lg border border-sand-border bg-white p-3">
           {selectedItems.map((item) => (
             <div
@@ -82,7 +153,7 @@ export default function OrderSummaryStep({
         <a
           href={
             valid
-              ? `https://wa.me/628883838694?text=${encodeURIComponent(text)}`
+              ? `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
               : undefined
           }
           aria-disabled={!valid}
@@ -91,6 +162,7 @@ export default function OrderSummaryStep({
           rel="noreferrer"
           onClick={(event) => {
             if (!valid) event.preventDefault();
+            if (valid) saveOrder(createSavedOrder(true));
           }}
           className={`mt-3 flex h-11 items-center justify-center rounded-md px-4 text-sm font-bold text-surface ${
             valid
@@ -102,14 +174,25 @@ export default function OrderSummaryStep({
         </a>
         <button
           type="button"
-          onClick={() => {
-            dispatch({ type: "RESET_CART" });
-            onClose();
-          }}
+          onClick={finishOrder}
           className="mt-2 h-10 w-full rounded-md border border-sand-border text-sm font-semibold text-ink"
         >
           Selesai / Kembali ke Katalog
         </button>
+        {valid && (
+          <button
+            type="button"
+            onClick={() => {
+              saveOrder(createSavedOrder(false));
+              dispatch({ type: "RESET_CART" });
+              onClose();
+              navigate(`/status-pesanan?code=${encodeURIComponent(orderCode)}`);
+            }}
+            className="mt-2 h-9 w-full text-sm font-semibold text-coffee"
+          >
+            Lihat Status Pesanan →
+          </button>
+        )}
       </footer>
     </>
   );
