@@ -2,6 +2,7 @@ import { useState, type Dispatch } from "react";
 import { Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { useCopyFeedback } from "../../hooks/useCopyFeedback";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import { formatRupiah } from "../utils/format";
 import {
@@ -13,7 +14,7 @@ import {
 } from "../utils/orders";
 import { validateShipping } from "./checkoutValidation";
 import {
-  ADMIN_WHATSAPP_NUMBER,
+  buildWhatsAppUrl,
   formatWhatsAppMessage,
 } from "./whatsappFormat";
 
@@ -34,7 +35,7 @@ export default function OrderSummaryStep({
 }: Props) {
   const navigate = useNavigate();
   const [orderCode] = useState(generateOrderCode);
-  const [copied, setCopied] = useState(false);
+  const { copied, failed, copyText } = useCopyFeedback();
   const valid =
     selectedItems.length > 0 &&
     Object.keys(validateShipping(cart.shipping)).length === 0;
@@ -71,13 +72,7 @@ export default function OrderSummaryStep({
   };
 
   const copyOrderCode = async () => {
-    try {
-      await navigator.clipboard.writeText(orderCode);
-    } catch {
-      // Clipboard can be unavailable in private or restricted browser contexts.
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    await copyText(orderCode);
   };
 
   const finishOrder = () => {
@@ -126,6 +121,7 @@ export default function OrderSummaryStep({
                 </motion.span>
               )}
             </AnimatePresence>
+            {failed && <span className="sr-only">Gagal menyalin</span>}
           </button>
         </div>
         <div className="rounded-lg border border-sand-border bg-white p-3">
@@ -179,7 +175,7 @@ export default function OrderSummaryStep({
         <a
           href={
             valid
-              ? `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+              ? buildWhatsAppUrl(text)
               : undefined
           }
           aria-disabled={!valid}

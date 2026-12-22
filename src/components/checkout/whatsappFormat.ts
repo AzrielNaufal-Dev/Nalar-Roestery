@@ -1,7 +1,11 @@
 import type { CartItem, ShippingForm } from "../../reducers/Reducer";
-import { formatRupiah } from "../utils/format";
+import { BRAND } from "../../config/brand";
+import {
+  buildWhatsAppUrl,
+  formatCheckoutWhatsAppMessage,
+} from "../../utils/whatsapp";
 
-export const ADMIN_WHATSAPP_NUMBER = "628883838694";
+export const ADMIN_WHATSAPP_NUMBER = BRAND.whatsappNumber;
 
 export function formatWhatsAppMessage(
   items: CartItem[],
@@ -9,21 +13,7 @@ export function formatWhatsAppMessage(
   subtotal: number,
   orderCode?: string,
 ): string {
-  return [
-    "Halo Nalar Roastery, saya ingin memesan:",
-    "",
-    ...(orderCode ? [`Kode Pesanan: ${orderCode}`, ""] : []),
-    ...items.map(
-      (item) =>
-        `- ${item.name} (${item.size}, ${item.grinding}) x${item.quantity} - ${formatRupiah(item.price * item.quantity)}`,
-    ),
-    "",
-    `Subtotal: ${formatRupiah(subtotal)}`,
-    `Ongkir: dikonfirmasi setelah pesanan masuk`,
-    `Pengiriman: ${shipping.shipping}`,
-    "",
-    `Penerima: ${shipping.name.trim()}`,
-    `WhatsApp: ${shipping.phone.trim()}`,
-    `Alamat: ${shipping.address.trim()}`,
-  ].join("\n");
+  return formatCheckoutWhatsAppMessage(items, shipping, subtotal, orderCode);
 }
+
+export { buildWhatsAppUrl };
