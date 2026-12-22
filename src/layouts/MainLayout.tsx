@@ -1,6 +1,6 @@
 // src/layouts/MainLayout.tsx
-import { useCallback, useEffect, useReducer, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "../components/layout/Navbar";
 import Drawer from "../components/layout/Drawer";
@@ -60,6 +60,9 @@ function isCartState(value: unknown): value is CartState {
 
 export default function MainLayout() {
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const scrollPositions = useRef<Record<string, number>>({});
+  const currentScrollKey = `${location.pathname}${location.search}`;
   const [isCartOpen, setIsCartOpen] = useState(false);
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
@@ -73,6 +76,14 @@ export default function MainLayout() {
     safeWriteStorage(CART_STORAGE_KEY, cart);
   }, [cart]);
 
+  useEffect(() => {
+    const previousKey = currentScrollKey;
+    const positions = scrollPositions.current;
+    return () => {
+      positions[previousKey] = window.scrollY;
+    };
+  }, [currentScrollKey]);
+
   return (
     <div className="min-h-screen w-full flex flex-col overflow-x-clip">
       <Navbar
@@ -81,7 +92,16 @@ export default function MainLayout() {
       />
 
       <main className="flex-1 flex flex-col">
-        <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}>
+        <AnimatePresence
+          mode="wait"
+          onExitComplete={() => {
+            const nextPosition =
+              navigationType === "POP"
+                ? scrollPositions.current[currentScrollKey] ?? 0
+                : 0;
+            window.scrollTo({ top: nextPosition, behavior: "instant" });
+          }}
+        >
           <motion.div
             key={`${location.pathname}${location.search}`}
             initial={{ opacity: 0, y: 10 }}
