@@ -23,7 +23,7 @@ export default function Beranda() {
   const { cart, openCart } = useOutletContext<CatalogContext>();
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedRoast, setSelectedRoast] = useState(() => {
+  const [selectedRoast, setSelectedRoast] = useState<string>(() => {
     const roastParam = searchParams.get("roast");
     if (
       roastParam === ROAST_VALUES.light ||
