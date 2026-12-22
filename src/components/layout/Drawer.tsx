@@ -6,7 +6,6 @@ import {
   useState,
   type CSSProperties,
   type Dispatch,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -14,6 +13,8 @@ import type { CartAction, CartState } from "../../reducers/Reducer";
 import CartItemsStep from "../checkout/CartItemsStep";
 import ShippingFormStep from "../checkout/ShippingFormStep";
 import OrderSummaryStep from "../checkout/OrderSummaryStep";
+import { useDrawerSheet } from "../../hooks/useDrawerSheet";
+import { useDrawerScrollLock } from "../../hooks/useDrawerScrollLock";
 
 type DrawerProps = {
   isOpen: boolean;
@@ -28,11 +29,17 @@ export default function Drawer({
   cart,
   dispatch,
 }: DrawerProps) {
-  const panelRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const dragStartY = useRef<number | null>(null);
-  const [sheetHeight, setSheetHeight] = useState("60dvh");
-  const [isDragging, setIsDragging] = useState(false);
+  const {
+    panelRef,
+    sheetHeight,
+    isDragging,
+    resetSheet,
+    expandSheet,
+    startDrag,
+    moveDrag,
+    endDrag,
+  } = useDrawerSheet();
   const [stepDirection, setStepDirection] = useState(1);
 
   const selectedItems = useMemo(
@@ -44,23 +51,22 @@ export default function Drawer({
     0,
   );
 
+  useDrawerScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         dispatch({ type: "SET_STEP", payload: "cart" });
-        setSheetHeight("60dvh");
+        resetSheet();
         onClose();
       }
     };
     window.addEventListener("keydown", handleEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen, onClose, dispatch]);
+  }, [isOpen, onClose, dispatch, resetSheet]);
 
   useEffect(() => {
     if (isOpen) contentRef.current?.focus();
@@ -68,7 +74,7 @@ export default function Drawer({
 
   const closeDrawer = () => {
     dispatch({ type: "SET_STEP", payload: "cart" });
-    setSheetHeight("60dvh");
+    resetSheet();
     onClose();
   };
 
@@ -78,48 +84,6 @@ export default function Drawer({
     const nextIndex = step === "cart" ? 0 : step === "checkout" ? 1 : 2;
     setStepDirection(nextIndex >= currentIndex ? 1 : -1);
     dispatch({ type: "SET_STEP", payload: step });
-  };
-
-  const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (window.matchMedia("(min-width: 768px)").matches) return;
-    dragStartY.current = event.clientY;
-    setIsDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragStartY.current === null) return;
-    const delta = event.clientY - dragStartY.current;
-    const viewportHeight = window.innerHeight;
-    const currentHeight =
-      sheetHeight === "95dvh"
-        ? viewportHeight * 0.95
-        : viewportHeight * 0.6;
-    const nextHeight = Math.max(
-      viewportHeight * 0.48,
-      Math.min(viewportHeight * 0.95, currentHeight - delta),
-    );
-    panelRef.current?.style.setProperty("--sheet-height", `${nextHeight}px`);
-  };
-
-  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragStartY.current === null) return;
-    const delta = event.clientY - dragStartY.current;
-    const viewportHeight = window.innerHeight;
-
-    if (delta > viewportHeight * 0.18) {
-      closeDrawer();
-    } else if (delta < -viewportHeight * 0.12) {
-      setSheetHeight("95dvh");
-      panelRef.current?.style.setProperty("--sheet-height", "95dvh");
-    } else {
-      const next = sheetHeight === "95dvh" ? "95dvh" : "60dvh";
-      setSheetHeight(next);
-      panelRef.current?.style.setProperty("--sheet-height", next);
-    }
-
-    dragStartY.current = null;
-    setIsDragging(false);
   };
 
   const headerTitle =
@@ -160,8 +124,8 @@ export default function Drawer({
           className="drawer-drag-zone shrink-0"
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
+          onPointerUp={(event) => endDrag(event, closeDrawer)}
+          onPointerCancel={(event) => endDrag(event, closeDrawer)}
         >
           <div className="drawer-handle" aria-hidden="true" />
         </div>
@@ -234,8 +198,7 @@ export default function Drawer({
               onSubmit={() => setStep("summary")}
               onInputFocus={() => {
                 if (!window.matchMedia("(min-width: 768px)").matches) {
-                  setSheetHeight("95dvh");
-                  panelRef.current?.style.setProperty("--sheet-height", "95dvh");
+                  expandSheet();
                 }
               }}
             />
