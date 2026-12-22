@@ -9,6 +9,7 @@ import { useOutletContext } from "react-router-dom";
 import type { Dispatch } from "react";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { ROAST_VALUES } from "../../config/roast";
 
 type CatalogContext = {
   cart: CartState;
@@ -112,7 +113,7 @@ export default function ProductCard({
                 {item.origin}
               </span>
               <span className="rounded-full bg-caramel px-2 py-0.5 text-[10px] font-semibold text-surface">
-                {item.id === "toraja-sapan" ? "Medium-Dark" : item.roast}
+                {item.id === "toraja-sapan" ? ROAST_VALUES.mediumDark : item.roast}
               </span>
             </div>
 

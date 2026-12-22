@@ -1,14 +1,11 @@
+import { ROAST_FILTER_OPTIONS } from "../../config/roast";
+
 type RoastLabel = {
   label: string;
   value: string;
 };
 
-const roastLevels: RoastLabel[] = [
-  { label: "Semua Kopi", value: "Semua Kopi" },
-  { label: "Light Roast", value: "Light Roast" },
-  { label: "Medium Roast", value: "Medium Roast" },
-  { label: "Dark Roast", value: "Dark Roast" },
-];
+const roastLevels: readonly RoastLabel[] = ROAST_FILTER_OPTIONS;
 
 type RoastFilterProps = {
   activeRoast: string;
