@@ -11,6 +11,7 @@ import type { Dispatch } from "react";
 import { Check, ShoppingCart } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { formatRupiah } from "../components/utils/format";
+import { ROAST_VALUES } from "../config/roast";
 
 type CatalogContext = {
   cart: CartState;
@@ -24,9 +25,14 @@ export default function Beranda() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRoast, setSelectedRoast] = useState(() => {
     const roastParam = searchParams.get("roast");
-    return ["Light Roast", "Medium Roast", "Dark Roast"].includes(roastParam ?? "")
-      ? roastParam!
-      : "Semua Kopi";
+    if (
+      roastParam === ROAST_VALUES.light ||
+      roastParam === ROAST_VALUES.medium ||
+      roastParam === ROAST_VALUES.dark
+    ) {
+      return roastParam;
+    }
+    return ROAST_VALUES.all;
   });
   const [toast, setToast] = useState("");
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
