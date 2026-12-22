@@ -1,6 +1,13 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { BRAND } from "../config/brand";
+import { ENABLE_DEMO_MODE } from "../config/features";
+import { useCopyFeedback } from "../hooks/useCopyFeedback";
+import {
+  buildWhatsAppUrl,
+  formatStatusWhatsAppMessage,
+} from "../utils/whatsapp";
 import {
   CalendarCheck,
   Check,
@@ -30,7 +37,6 @@ import {
   type OrderStatus,
   type SavedOrder,
 } from "../components/utils/orders";
-import { ADMIN_WHATSAPP_NUMBER } from "../components/checkout/whatsappFormat";
 
 const STATUS_DETAILS: Record<
   OrderStatus,
@@ -43,7 +49,7 @@ const STATUS_DETAILS: Record<
   },
   terjadwal_sangrai: {
     title: "Terjadwal Batch Sangrai",
-    description: "Pembayaran terkonfirmasi, masuk antrean sangrai rutin Senin, Rabu, atau Jumat.",
+    description: `Pembayaran terkonfirmasi, masuk antrean sangrai rutin ${BRAND.roastSchedule}.`,
     icon: CalendarCheck,
   },
   disangrai_dikemas: {
@@ -82,7 +88,9 @@ export default function StatusPesanan() {
       ? initialCode
       : null,
   );
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const { copied: copiedCodeState, failed: copyFailed, copyText } =
+    useCopyFeedback();
+  const copiedCode = copiedCodeState ? activeCode : null;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
 
@@ -93,13 +101,7 @@ export default function StatusPesanan() {
     : 0;
   const timelineProgress = activeStatusIndex / (ORDER_STATUS_ORDER.length - 1);
   const copyCode = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      // Clipboard can be unavailable in restricted browser contexts.
-    }
-    setCopiedCode(code);
-    window.setTimeout(() => setCopiedCode(null), 1500);
+    await copyText(code);
   };
 
   const runSearch = (event: FormEvent) => {
@@ -131,7 +133,9 @@ export default function StatusPesanan() {
   };
 
   const createDemo = () => {
+    if (!ENABLE_DEMO_MODE) return;
     const demo = createDemoOrder();
+    if (!demo) return;
     const nextOrders = saveOrder(demo);
     setOrders(nextOrders);
     setSearchValue(demo.orderCode);
@@ -168,28 +172,15 @@ export default function StatusPesanan() {
   };
 
   const openAdminWhatsApp = (order: SavedOrder, codeOverride?: string) => {
-    const itemSummary = order.items
-      .map(
-        (item) =>
-          `- ${item.name} (${item.size}, ${item.grinding}) x${item.qty} - ${formatRupiah(item.subtotal)}`,
-      )
-      .join("\n");
-    const text = [
-      "Halo Nalar Roastery, saya ingin menanyakan pesanan:",
-      "",
-      `Kode Pesanan: ${codeOverride ?? order.orderCode}`,
-      `Status: ${ORDER_STATUS_LABELS[order.status]}`,
-      "",
-      itemSummary,
-      "",
-      `Subtotal: ${formatRupiah(order.subtotal)}`,
-      `Penerima: ${order.customer.name}`,
-      `WhatsApp: ${order.customer.phone}`,
-      `Alamat: ${order.customer.address}`,
-      `Pengiriman: ${order.customer.shippingMethod}`,
-    ].join("\n");
+    const text = formatStatusWhatsAppMessage({
+      orderCode: codeOverride ?? order.orderCode,
+      statusLabel: ORDER_STATUS_LABELS[order.status],
+      items: order.items,
+      subtotal: order.subtotal,
+      customer: order.customer,
+    });
     window.open(
-      `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
+      buildWhatsAppUrl(text),
       "_blank",
       "noopener,noreferrer",
     );
@@ -223,7 +214,9 @@ export default function StatusPesanan() {
           className="mt-4 flex items-start gap-2 text-sm text-taupe"
         >
           <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-coffee" strokeWidth={1.5} />
-          <span>Jadwal Sangrai: Senin, Rabu, Jumat · Kemang, Jakarta Selatan</span>
+          <span>
+            Jadwal Sangrai: {BRAND.roastSchedule} · {BRAND.location}
+          </span>
         </motion.div>
       </header>
 
@@ -350,24 +343,26 @@ export default function StatusPesanan() {
             lengkap dengan kode pesanan dan tahapan sangrai.
           </p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={createDemo}
-              className="relative h-11 overflow-hidden rounded-lg bg-espresso px-5 text-sm font-semibold text-surface"
-            >
-              <motion.span
-                initial={{ scaleX: 0 }}
-                whileHover={{ scaleX: 1 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 origin-left bg-caramel"
-              />
-              <motion.span
-                whileTap={{ scale: 0.98 }}
-                className="relative z-10"
+            {ENABLE_DEMO_MODE && (
+              <button
+                type="button"
+                onClick={createDemo}
+                className="relative h-11 overflow-hidden rounded-lg bg-espresso px-5 text-sm font-semibold text-surface"
               >
-                Coba Contoh Pesanan (Demo)
-              </motion.span>
-            </button>
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  whileHover={{ scaleX: 1 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 origin-left bg-caramel"
+                />
+                <motion.span
+                  whileTap={{ scale: 0.98 }}
+                  className="relative z-10"
+                >
+                  Coba Contoh Pesanan (Demo)
+                </motion.span>
+              </button>
+            )}
             <Link
               to="/"
               className="flex h-11 items-center justify-center rounded-lg border border-sand-border px-5 text-sm font-semibold text-ink"
@@ -424,7 +419,7 @@ export default function StatusPesanan() {
                       )}
                     </AnimatePresence>
                   </button>
-                  {activeOrder.isDemo && (
+                  {ENABLE_DEMO_MODE && activeOrder.isDemo && (
                     <span className="rounded-full bg-sand px-2 py-1 text-[10px] font-semibold text-coffee">
                       Contoh Demo
                     </span>
@@ -588,7 +583,12 @@ export default function StatusPesanan() {
               </div>
             </div>
 
-            {activeOrder.isDemo && (
+            {copyFailed && (
+              <span className="sr-only" role="status">
+                Gagal menyalin kode pesanan
+              </span>
+            )}
+            {ENABLE_DEMO_MODE && activeOrder.isDemo && (
               <div className="mt-4 rounded-xl border border-dashed border-sand-border bg-sand/50 p-3.5 sm:p-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-coffee">Mode Demo</p>
                 {activeOrder.status !== "dikirim_selesai" ? (
