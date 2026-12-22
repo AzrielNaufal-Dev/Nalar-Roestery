@@ -1,13 +1,13 @@
-import { useState, type Dispatch } from "react";
+import type { Dispatch } from "react";
 import { Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useCopyFeedback } from "../../hooks/useCopyFeedback";
+import { useOrderCode } from "../../hooks/useOrderCode";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import { formatRupiah } from "../utils/format";
 import {
   cartItemsToSavedItems,
-  generateOrderCode,
   getSavedOrders,
   saveOrder,
   type SavedOrder,
@@ -34,7 +34,7 @@ export default function OrderSummaryStep({
   onClose,
 }: Props) {
   const navigate = useNavigate();
-  const [orderCode] = useState(generateOrderCode);
+  const { orderCode } = useOrderCode();
   const { copied, failed, copyText } = useCopyFeedback();
   const valid =
     selectedItems.length > 0 &&
