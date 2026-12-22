@@ -92,7 +92,7 @@ export default function OrderSummaryStep({
           <button
             type="button"
             onClick={copyOrderCode}
-            className="flex h-9 items-center gap-1.5 rounded-md border border-sand-border bg-surface px-2.5 text-xs font-semibold text-coffee"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-sand-border bg-surface px-2.5 text-xs font-semibold text-coffee"
           >
             <AnimatePresence mode="wait" initial={false}>
               {copied ? (
@@ -121,7 +121,7 @@ export default function OrderSummaryStep({
                 </motion.span>
               )}
             </AnimatePresence>
-            {failed && <span className="sr-only">Gagal menyalin</span>}
+            {failed && <span role="status" className="text-xs text-caramel">Gagal menyalin</span>}
           </button>
         </div>
         <div className="rounded-lg border border-sand-border bg-white p-3">
