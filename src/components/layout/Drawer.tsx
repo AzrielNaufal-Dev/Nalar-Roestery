@@ -48,10 +48,10 @@ export default function Drawer({
     if (!isOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    setSheetHeight("60dvh");
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         dispatch({ type: "SET_STEP", payload: "cart" });
+        setSheetHeight("60dvh");
         onClose();
       }
     };
@@ -68,6 +68,7 @@ export default function Drawer({
 
   const closeDrawer = () => {
     dispatch({ type: "SET_STEP", payload: "cart" });
+    setSheetHeight("60dvh");
     onClose();
   };
 
