@@ -9,6 +9,7 @@ import {
   initialCartState,
   type CartState,
 } from "../reducers/Reducer";
+import { safeReadStorage, safeWriteStorage } from "../utils/storage";
 
 const CART_STORAGE_KEY = "nalar-roastery-cart-v2";
 const LEGACY_CART_STORAGE_KEY = "nalar-roastery-cart";
@@ -16,12 +17,45 @@ const LEGACY_CART_STORAGE_KEY = "nalar-roastery-cart";
 function getInitialCartState(): CartState {
   try {
     localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
-    const saved = localStorage.getItem(CART_STORAGE_KEY);
-    if (!saved) return initialCartState;
-    return JSON.parse(saved) as CartState;
   } catch {
-    return initialCartState;
+    // Legacy data cleanup is optional if storage is blocked.
   }
+
+  return safeReadStorage(CART_STORAGE_KEY, isCartState, initialCartState);
+}
+
+function isCartState(value: unknown): value is CartState {
+  if (typeof value !== "object" || value === null) return false;
+  const state = value as Record<string, unknown>;
+  const items = state.items;
+  const selectedIds = state.selectedIds;
+  const shipping = state.shipping;
+
+  return (
+    Array.isArray(items) &&
+    items.every(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as Record<string, unknown>).id === "string" &&
+        typeof (item as Record<string, unknown>).name === "string" &&
+        typeof (item as Record<string, unknown>).size === "string" &&
+        typeof (item as Record<string, unknown>).grinding === "string" &&
+        typeof (item as Record<string, unknown>).price === "number" &&
+        typeof (item as Record<string, unknown>).quantity === "number",
+    ) &&
+    Array.isArray(selectedIds) &&
+    selectedIds.every((id) => typeof id === "string") &&
+    typeof shipping === "object" &&
+    shipping !== null &&
+    typeof (shipping as Record<string, unknown>).name === "string" &&
+    typeof (shipping as Record<string, unknown>).phone === "string" &&
+    typeof (shipping as Record<string, unknown>).address === "string" &&
+    typeof (shipping as Record<string, unknown>).shipping === "string" &&
+    (state.step === "cart" ||
+      state.step === "checkout" ||
+      state.step === "summary")
+  );
 }
 
 export default function MainLayout() {
@@ -36,7 +70,7 @@ export default function MainLayout() {
   );
 
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    safeWriteStorage(CART_STORAGE_KEY, cart);
   }, [cart]);
 
   return (
