@@ -21,14 +21,16 @@ import {
 } from "framer-motion";
 import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
+import { BRAND } from "../config/brand";
+import { ROAST_VALUES } from "../config/roast";
 
 const easeEditorial = [0.22, 1, 0.36, 1] as const;
 
 const originCards = [
-  { name: "Aceh", id: "gayo-pantan-musara", color: "#D8C7B2", roast: "Light Roast" },
-  { name: "Bali", id: "kintamani-catur", color: "#B88B61", roast: "Medium Roast" },
-  { name: "Sulawesi Selatan", id: "toraja-sapan", color: "#54372B", roast: "Dark Roast" },
-  { name: "NTT", id: "flores-bajawa", color: "#2E2D2B", roast: "Dark Roast" },
+  { name: "Aceh", id: "gayo-pantan-musara", color: "#D8C7B2", roast: ROAST_VALUES.light },
+  { name: "Bali", id: "kintamani-catur", color: "#B88B61", roast: ROAST_VALUES.medium },
+  { name: "Sulawesi Selatan", id: "toraja-sapan", color: "#54372B", roast: ROAST_VALUES.dark },
+  { name: "NTT", id: "flores-bajawa", color: "#2E2D2B", roast: ROAST_VALUES.dark },
 ];
 
 const values: Array<{
@@ -369,20 +371,20 @@ export default function Tentang() {
         <div className="mx-auto grid max-w-7xl gap-3 px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-taupe sm:px-6 md:grid-cols-3 md:items-center md:px-12 md:py-5 md:pb-5">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-coffee" strokeWidth={1.5} />
-            <span>Kemang, Jakarta Selatan</span>
+            <span>{BRAND.location}</span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-coffee" strokeWidth={1.5} />
-            <span>Jadwal Sangrai: Senin, Rabu, Jumat</span>
+            <span>Jadwal Sangrai: {BRAND.roastSchedule}</span>
           </div>
           <a
-            href="https://instagram.com/nalarroastery"
+            href={BRAND.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 transition-colors hover:text-coffee"
           >
             <AtSign className="h-4 w-4 text-coffee" strokeWidth={1.5} />
-            <span>@nalarroastery</span>
+            <span>{BRAND.instagramHandle}</span>
           </a>
         </div>
       </section>
