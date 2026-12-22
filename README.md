@@ -24,8 +24,6 @@ URL GitHub Pages yang dipersiapkan untuk repo ini:
 
 **`https://azrielnaufal-dev.github.io/Nalar-Roestery/`**
 
-> Status live belum diuji pada GitHub Pages aktif. URL di atas adalah pola deployment yang konsisten dengan remote dan base path proyek. Jika GitHub Pages belum diaktifkan atau nama repository berubah, perbarui URL dan `base` di `vite.config.ts` sebelum deploy.
-
 ---
 
 ## Latar Belakang & Tujuan
