@@ -1,5 +1,6 @@
 import { useState, type Dispatch } from "react";
 import { Check, Copy } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import type { CartAction, CartState } from "../../reducers/Reducer";
 import { formatRupiah } from "../utils/format";
@@ -98,8 +99,33 @@ export default function OrderSummaryStep({
             onClick={copyOrderCode}
             className="flex h-9 items-center gap-1.5 rounded-md border border-sand-border bg-surface px-2.5 text-xs font-semibold text-coffee"
           >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Tersalin" : "Salin"}
+            <AnimatePresence mode="wait" initial={false}>
+              {copied ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.75, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.75, opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="flex items-center gap-1.5"
+                >
+                  <Check className="h-4 w-4" />
+                  Tersalin
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy"
+                  initial={{ scale: 0.75, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.75, opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="flex items-center gap-1.5"
+                >
+                  <Copy className="h-4 w-4" />
+                  Salin
+                </motion.span>
+              )}
+            </AnimatePresence>
           </button>
         </div>
         <div className="rounded-lg border border-sand-border bg-white p-3">

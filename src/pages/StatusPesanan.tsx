@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   CalendarCheck,
   Check,
@@ -87,6 +88,10 @@ export default function StatusPesanan() {
 
   const activeOrder =
     orders.find((order) => order.orderCode === activeCode) ?? null;
+  const activeStatusIndex = activeOrder
+    ? ORDER_STATUS_ORDER.indexOf(activeOrder.status)
+    : 0;
+  const timelineProgress = activeStatusIndex / (ORDER_STATUS_ORDER.length - 1);
   const copyCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
@@ -193,27 +198,52 @@ export default function StatusPesanan() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-8 sm:px-6 md:px-12 md:pb-12">
       <header>
-        <h1 className="font-display text-3xl font-bold text-ink md:text-4xl">
-          Status Pesanan
-        </h1>
-        <p className="mt-2 text-sm text-taupe md:text-base">
+        <span className="block overflow-hidden">
+          <motion.h1
+            initial={{ y: "105%" }}
+            animate={{ y: "0%" }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-3xl font-bold text-ink md:text-4xl"
+          >
+            Status Pesanan
+          </motion.h1>
+        </span>
+        <motion.p
+          initial={{ y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.28, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-2 text-sm text-taupe md:text-base"
+        >
           Pantau perjalanan sangrai hingga pengiriman kopimu.
-        </p>
-        <div className="mt-4 flex items-start gap-2 text-sm text-taupe">
+        </motion.p>
+        <motion.div
+          initial={{ y: 12, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.28, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 flex items-start gap-2 text-sm text-taupe"
+        >
           <CalendarCheck className="mt-0.5 h-4 w-4 shrink-0 text-coffee" strokeWidth={1.5} />
           <span>Jadwal Sangrai: Senin, Rabu, Jumat · Kemang, Jakarta Selatan</span>
-        </div>
+        </motion.div>
       </header>
 
-      <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-sand-border bg-sand/70 px-4 py-3 text-xs text-taupe sm:text-sm">
+      <motion.div
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.28, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-6 flex items-start gap-2.5 rounded-xl border border-sand-border bg-sand/70 px-4 py-3 text-xs text-taupe sm:text-sm"
+      >
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-coffee" strokeWidth={1.5} />
         <p>
           Simulasi MVP — riwayat pesanan tersimpan di browser ini tanpa database.
           Untuk pembaruan resmi dan konfirmasi ongkir, hubungi admin melalui WhatsApp.
         </p>
-      </div>
+      </motion.div>
 
-      <form
+      <motion.form
+        initial={{ y: 12, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.28, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
         onSubmit={runSearch}
         className="mt-5 flex flex-col gap-2.5 sm:flex-row"
       >
@@ -242,10 +272,18 @@ export default function StatusPesanan() {
         >
           Cari
         </button>
-      </form>
+      </motion.form>
 
+      <AnimatePresence mode="wait">
       {notFoundCode && (
-        <div className="mt-6 rounded-2xl border border-sand-border bg-surface p-6 text-center">
+        <motion.div
+          key={`not-found-${notFoundCode}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 rounded-2xl border border-sand-border bg-surface p-6 text-center"
+        >
           <PackageSearch className="mx-auto h-9 w-9 text-coffee" strokeWidth={1.5} />
           <p className="mt-3 font-semibold text-ink">
             Kode pesanan <span className="tabular-nums">{notFoundCode}</span> tidak ditemukan di browser ini.
@@ -289,11 +327,18 @@ export default function StatusPesanan() {
               Tampilkan Semua / Reset
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {!activeOrder && !notFoundCode && (
-        <div className="mt-6 rounded-2xl border border-sand-border bg-surface p-6 text-center sm:p-10">
+        <motion.div
+          key="empty-state"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 rounded-2xl border border-sand-border bg-surface p-6 text-center sm:p-10"
+        >
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand text-coffee">
             <PackageSearch className="h-7 w-7" strokeWidth={1.5} />
           </div>
@@ -308,9 +353,20 @@ export default function StatusPesanan() {
             <button
               type="button"
               onClick={createDemo}
-              className="h-11 rounded-lg bg-espresso px-5 text-sm font-semibold text-surface hover:bg-coffee"
+              className="relative h-11 overflow-hidden rounded-lg bg-espresso px-5 text-sm font-semibold text-surface"
             >
-              Coba Contoh Pesanan (Demo)
+              <motion.span
+                initial={{ scaleX: 0 }}
+                whileHover={{ scaleX: 1 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 origin-left bg-caramel"
+              />
+              <motion.span
+                whileTap={{ scale: 0.98 }}
+                className="relative z-10"
+              >
+                Coba Contoh Pesanan (Demo)
+              </motion.span>
             </button>
             <Link
               to="/"
@@ -319,11 +375,19 @@ export default function StatusPesanan() {
               Lihat Katalog Kopi
             </Link>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {activeOrder && (
-        <div ref={detailRef} className="mt-6 scroll-mt-24">
+        <motion.div
+          ref={detailRef}
+          key={`order-${activeOrder.orderCode}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 scroll-mt-24"
+        >
           <article className="rounded-2xl border border-sand-border bg-surface p-4 sm:p-6">
             <div className="flex flex-col gap-3 border-b border-sand-border pb-4 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -336,11 +400,29 @@ export default function StatusPesanan() {
                     className="grid h-8 w-8 place-items-center rounded-md border border-sand-border text-coffee"
                     aria-label="Salin kode pesanan"
                   >
-                    {copiedCode === activeOrder.orderCode ? (
-                      <Check className="h-4 w-4" strokeWidth={1.5} />
-                    ) : (
-                      <Copy className="h-4 w-4" strokeWidth={1.5} />
-                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copiedCode === activeOrder.orderCode ? (
+                        <motion.span
+                          key="check"
+                          initial={{ scale: 0.75, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.75, opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                        >
+                          <Check className="h-4 w-4" strokeWidth={1.5} />
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy"
+                          initial={{ scale: 0.75, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.75, opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                        >
+                          <Copy className="h-4 w-4" strokeWidth={1.5} />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </button>
                   {activeOrder.isDemo && (
                     <span className="rounded-full bg-sand px-2 py-1 text-[10px] font-semibold text-coffee">
@@ -352,12 +434,43 @@ export default function StatusPesanan() {
                   Dibuat {formatOrderDateTime(activeOrder.createdAt)}
                 </p>
               </div>
-              <span className="w-fit rounded-full bg-caramel px-3 py-1.5 text-xs font-semibold text-surface">
-                {ORDER_STATUS_LABELS[activeOrder.status]}
-              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={activeOrder.status}
+                  initial={{ y: 6, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -6, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-fit rounded-full bg-caramel px-3 py-1.5 text-xs font-semibold text-surface"
+                >
+                  {ORDER_STATUS_LABELS[activeOrder.status]}
+                </motion.span>
+              </AnimatePresence>
             </div>
 
-            <div className="mt-5 flex flex-col gap-3 md:grid md:grid-cols-4">
+            <div className="relative mt-5 flex flex-col gap-3 md:grid md:grid-cols-4">
+              <div
+                aria-hidden="true"
+                className="absolute left-[12.5%] right-[12.5%] top-[18px] hidden h-[2px] origin-left bg-sand-border md:block"
+              />
+              <motion.div
+                aria-hidden="true"
+                initial={false}
+                animate={{ scaleX: timelineProgress }}
+                transition={{ type: "spring", stiffness: 180, damping: 26 }}
+                className="absolute left-[12.5%] right-[12.5%] top-[18px] hidden h-[2px] origin-left bg-gradient-to-r from-espresso to-caramel md:block"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute bottom-[18px] left-[18px] top-[18px] w-[2px] origin-top bg-sand-border md:hidden"
+              />
+              <motion.div
+                aria-hidden="true"
+                initial={false}
+                animate={{ scaleY: timelineProgress }}
+                transition={{ type: "spring", stiffness: 180, damping: 26 }}
+                className="absolute bottom-[18px] left-[18px] top-[18px] w-[2px] origin-top bg-gradient-to-b from-espresso to-caramel md:hidden"
+              />
               {ORDER_STATUS_ORDER.map((status, index) => {
                 const detail = STATUS_DETAILS[status];
                 const StatusIcon = detail.icon;
@@ -379,8 +492,20 @@ export default function StatusPesanan() {
                           : "border-sand-border/70"
                     }`}
                   >
-                    <div
-                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${
+                    <motion.div
+                      key={`${activeOrder.orderCode}-${status}-${active ? "active" : "idle"}`}
+                      initial={active ? { scale: 0.85 } : false}
+                      animate={
+                        active
+                          ? { scale: [0.85, 1.12, 1] }
+                          : { scale: 1 }
+                      }
+                      transition={
+                        active
+                          ? { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
+                          : { duration: 0.22 }
+                      }
+                      className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full ${
                         active
                           ? "bg-caramel text-surface ring-4 ring-caramel/15"
                           : completed
@@ -388,8 +513,27 @@ export default function StatusPesanan() {
                             : "bg-sand text-taupe"
                       }`}
                     >
-                      <StatusIcon className="h-4 w-4" strokeWidth={1.5} />
-                    </div>
+                      {active && activeStatusIndex < 3 && (
+                        <motion.span
+                          aria-hidden="true"
+                          animate={{ scale: [1, 1.45, 1], opacity: [0.6, 0, 0.6] }}
+                          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                          className="absolute inset-0 rounded-full bg-caramel/25"
+                        />
+                      )}
+                      {active && activeStatusIndex === 3 ? (
+                        <motion.span
+                          initial={{ scale: 0.75, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                          className="relative z-10"
+                        >
+                          <Check className="h-4 w-4" strokeWidth={1.5} />
+                        </motion.span>
+                      ) : (
+                        <StatusIcon className="relative z-10 h-4 w-4" strokeWidth={1.5} />
+                      )}
+                    </motion.div>
                     <div>
                       <p className={`text-xs font-bold ${active || completed ? "text-ink" : "text-taupe"}`}>
                         {detail.title}
@@ -473,14 +617,21 @@ export default function StatusPesanan() {
             )}
 
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <button
+              <motion.button
                 type="button"
                 onClick={() => openAdminWhatsApp(activeOrder)}
-                className="flex h-11 items-center justify-center gap-2 rounded-lg bg-espresso px-4 text-sm font-semibold text-surface hover:bg-coffee"
+                whileTap={{ scale: 0.98 }}
+                className="relative flex h-11 items-center justify-center gap-2 overflow-hidden rounded-lg bg-espresso px-4 text-sm font-semibold text-surface"
               >
-                <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
-                Tanya Admin via WhatsApp
-              </button>
+                <motion.span
+                  initial={{ scaleX: 0 }}
+                  whileHover={{ scaleX: 1 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 origin-left bg-caramel"
+                />
+                <MessageCircle className="relative z-10 h-4 w-4" strokeWidth={1.5} />
+                <span className="relative z-10">Tanya Admin via WhatsApp</span>
+              </motion.button>
               {!confirmDelete ? (
                 <button
                   type="button"
@@ -491,7 +642,13 @@ export default function StatusPesanan() {
                   {activeOrder.isDemo ? "Hapus Data Demo" : "Hapus Riwayat"}
                 </button>
               ) : (
-                <div className="flex items-center justify-end gap-2 text-sm">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex items-center justify-end gap-2 text-sm"
+                >
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
@@ -506,7 +663,7 @@ export default function StatusPesanan() {
                   >
                     Ya, Hapus
                   </button>
-                </div>
+                </motion.div>
               )}
             </div>
           </article>
@@ -515,13 +672,19 @@ export default function StatusPesanan() {
             <section className="mt-6">
               <h2 className="font-display text-lg font-bold text-ink">Riwayat Pesanan Lainnya</h2>
               <div className="mt-3 grid gap-3">
+                <AnimatePresence initial={false}>
                 {orders
                   .filter((order) => order.orderCode !== activeOrder.orderCode)
                   .map((order) => (
-                    <button
+                    <motion.button
                       key={order.orderCode}
+                      layout
                       type="button"
                       onClick={() => selectOrder(order.orderCode)}
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96, height: 0, marginBottom: -12 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                       className="rounded-xl border border-sand-border bg-surface p-4 text-left hover:border-caramel/60"
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -539,13 +702,15 @@ export default function StatusPesanan() {
                         <span>{order.items.reduce((total, item) => total + item.qty, 0)} item</span>
                         <strong className="tabular-nums text-espresso">{formatRupiah(order.subtotal)}</strong>
                       </div>
-                    </button>
+                    </motion.button>
                   ))}
+                </AnimatePresence>
               </div>
             </section>
           )}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </main>
   );
 }
